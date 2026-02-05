@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 Global Recruiting Dashboard - Professional Edition</title>
+    
+    <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/percent.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/geodata/worldLow.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+    
+    <style>
+        :root {
+            --color-primary: #1e6bb8;
+            --color-secondary: #2d9d78;
+            --color-accent: #8b5cf6;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --color-success: #10b981;
+            
+            --color-bg-primary: #ffffff;
+            --color-bg-secondary: #f8fafc;
+            --color-bg-card: #ffffff;
+            
+            --color-text-primary: #0f172a;
+            --color-text-secondary: #64748b;
+            --color-text-muted: #94a3b8;
+            
+            --color-border: #1b63c2;
+            --color-border-hover: #cbd5e1;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            
+            --radius-sm: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
+            
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg-primary: #0f172a;
+                --color-bg-secondary: #1e293b;
+                --color-bg-card: #1e293b;
+                --color-text-primary: #f1f5f9;
+                --color-text-secondary: #cbd5e1;
+                --color-border: #334155;
+                --color-border-hover: #475569;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            background: transparent;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+            padding: 1.25rem 1.5rem; 
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            margin-bottom: 1.25rem;
+            color: white;
+            position: relative;
+            overflow: visible;
+            animation: slideDown 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .top-kpis {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        .header-kpi {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            padding: 0.4rem 0.65rem;
+            border-radius: 0.65rem;
+            min-width: 100px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-kpi .header-kpi-label {
+            font-size: 0.70rem;
+            font-weight: 700;
+            opacity: 0.95;
+        }
+
+        .header-kpi .header-kpi-value {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-top: 0.15rem;
+            color: white;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 40%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(15deg);
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        header .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            font-weight: 300;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+        @keyframes slideDown {
+            from {
+                transform: translateY(-2rem);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        #pageLog {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            width: 320px;
+            max-height: 40vh;
+            overflow: auto;
+            background: rgba(15,23,42,0.85);
+            color: #cbd5e1;
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 0.5rem;
+            font-size: 12px;
+            z-index: 99999;
+            box-shadow: var(--shadow-lg);
+            display: none; 
+        }
+
+        #pageLog .log-entry { margin-bottom: 6px; }
+        #pageLog .log-entry.success { color: var(--color-success); }
+        #pageLog .log-entry.fail { color: var(--color-danger); }
+        #pageLog .log-entry.info { color: var(--color-text-muted); }
+
+        #diagBtn { display: none; }
+        #logToggle { display: none; }
+
+        #logToggle {
+            position: fixed;
+            right: 18px;
+            bottom: calc(18px + 40vh + 12px);
+            z-index: 100000;
+            background: rgba(15,23,42,0.9);
+            color: #cbd5e1;
+            border: 1px solid rgba(255,255,255,0.04);
+            padding: 6px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+        }
+        #logToggle.active { background: rgba(79,70,229,0.95); color: #fff; }
+
+        .diagnostic-overlay {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            padding: 1rem;
+            z-index: 100000;
+            width: 700px;
+            max-width: calc(100% - 48px);
+            box-shadow: var(--shadow-xl);
+            border-radius: 10px;
+            display: none;
+        }
+
+        .diagnostic-overlay h3 { margin-bottom: 0.5rem; font-size: 1rem; }
+        .diagnostic-overlay .diag-actions { display:flex; gap:0.5rem; margin-bottom:0.5rem; }
+        .diag-output { max-height: 55vh; overflow:auto; background: rgba(0,0,0,0.03); padding:0.5rem; border-radius:6px; font-family:monospace; font-size:12px; color:var(--color-text-primary); }
+
+    </style>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(1rem);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .animate-fade-in { animation: fadeIn 0.4s ease forwards; }
+        .animate-scale-in { animation: scaleIn 0.4s ease forwards; }
+        .animate-slide-up { animation: slideUp 0.4s ease forwards; }
+
+        .card {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+            overflow: hidden;
+            min-height: 64px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .card:hover {
+            transform: translateY(-0.25rem);
+            box-shadow: var(--shadow-md);
+            border-color: var(--color-border-hover);
+        }
+
+        .card .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .filter-panel {
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeIn 0.5s ease 0.1s forwards;
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .filter-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 0.9375rem;
+            transition: all var(--transition-fast);
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(30, 107, 184, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--color-bg-secondary);
+            color: var(--color-text-secondary);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-border);
+            color: var(--color-text-primary);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .filter-buttons .btn-primary {
+            flex: 1;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+            align-items: start;
+        }
+
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+        }
+
+        .kpi-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .kpi-data .kpi-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-data .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--color-text-primary);
+            line-height: 1.1;
+        }
+
+        .kpi-icon-wrapper {
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, rgba(30, 107, 184, 0.1), rgba(139, 92, 246, 0.1));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .chart-container {
+            opacity: 0;
+            position: relative; 
+            min-height: 280px;
+            overflow: visible;
+        }
+
+        .chart-container.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .chart-icon {
+            font-size: 1.2rem;
+            width: 2rem;
+            height: 2rem;
+            background: linear-gradient(135deg, rgba(30, 107, 184, 0.06), rgba(45, 157, 120, 0.06));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .chart {
+            width: 100%;
+            min-height: 260px; 
+            height: auto; 
+            position: relative;
+        }
+
+        .chart-debug-sample {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            right: 12px;
+            max-height: 120px;
+            overflow: auto;
+            font-size: 11px;
+            color: var(--color-text-muted);
+            background: rgba(0,0,0,0.06);
+            border-radius: 6px;
+            padding: 0.5rem;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .chart-large {
+            height: 360px;
+        }
+
+        .message {
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            animation: slideDown 0.3s ease;
+        }
+
+        .message-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--color-success);
+            border: 1px solid var(--color-success);
+        }
+
+        .message-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--color-danger);
+            border: 1px solid var(--color-danger);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            width: 4rem;
+            height: 4rem;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            padding: 1.5rem;
+            border-radius: var(--radius-xl);
+            text-align: center;
+            color: var(--color-text-secondary);
+            margin-top: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0.75rem;
+            }
+
+            header {
+                padding: 1rem 0.75rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .header-right {
+                align-self: flex-end;
+            }
+
+            .top-kpis { display: none; }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+            }
+
+            .card {
+                padding: 0.75rem;
+            }
+
+            .chart {
+                height: 220px;
+            }
+
+            .chart-large {
+                height: 320px;
+            }
+
+            .filter-toggle {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                background: transparent;
+                border: none;
+                color: var(--color-text-primary);
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+            .filter-panel.collapsed {
+                display: none;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .filter-panel,
+            footer {
+                display: none;
+            }
+
+            .card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <noscript>
+        <div style="background:#fff3cd;color:#856404;padding:0.75rem;border-radius:8px;margin:1rem 0;border:1px solid #ffeeba">
+            JavaScript is disabled in your browser. Enable JavaScript to view the dashboard.
+        </div>
+    </noscript>
+    <div id="jsHeartbeat" style="position:fixed;left:12px;top:12px;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#34d399,#60a5fa);color:white;font-weight:700;z-index:99999;box-shadow:var(--shadow-md);font-size:12px;">JS OK</div>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="diagnostic-overlay" id="diagnosticOverlay" role="dialog" aria-modal="true">
+        <h3>Diagnostics</h3>
+        <div class="diag-actions">
+            <button class="btn btn-primary" id="diagRunBtn">Run Diagnostics</button>
+            <button class="btn btn-secondary" id="diagReloadBtn">Reload AmCharts Scripts</button>
+            <button class="btn" id="diagCloseBtn">Close</button>
+        </div>
+        <div class="diag-output" id="diagOutput">Idle. Click "Run Diagnostics" to begin.</div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <h1>Recruiting Agent Dashboard</h1>
+                <p class="subtitle">Interactive HR Analytics</p>
+            </div>
+            <div class="header-right">
+                <div class="top-kpis" aria-hidden="true">
+                    <div class="header-kpi" id="headerKpi" role="status" aria-live="polite">
+                        <div class="header-kpi-label">Total Candidates</div>
+                        <div class="header-kpi-value" id="headerTotalCandidates">-</div>
+                    </div>
+
+                    <div class="header-kpi" id="headerAvgSalary" title="Average Salary" role="status" aria-live="polite">
+                        <div class="header-kpi-label">Avg Salary</div>
+                        <div class="header-kpi-value" id="headerAvgSalaryValue">-</div>
+                    </div>
+
+                    <div class="header-kpi" id="headerAvgExp" title="Average Experience" role="status" aria-live="polite">
+                        <div class="header-kpi-label">Avg Exp</div>
+                        <div class="header-kpi-value" id="headerAvgExpValue">-</div>
+                    </div>
+                </div>
+
+                <button id="diagBtn" title="Run Diagnostics" class="btn btn-secondary" style="padding:0.45rem 0.6rem; font-weight:700;">⚙️</button>
+                <button id="resetBtn" title="Reset UI" class="btn" style="padding:0.4rem 0.6rem; margin-left:0.4rem;">Reset</button>
+            </div>
+        </header> 
+
+        <div class="message message-error" id="errorMsg"></div>
+        <div class="message message-success" id="successMsg"></div>
+
+        <div class="card filter-panel">
+            <div class="filter-header">
+                <div class="filter-title">
+                    <div class="filter-icon">🔍</div>
+                    <span>Interactive Filters</span>
+                </div>
+                <div style="display:flex; gap:0.5rem; align-items:center;">
+                    <button class="filter-toggle" id="filterToggle" aria-expanded="true" onclick="toggleFilters()">🔽 Filters</button>
+                    <button class="btn btn-secondary" onclick="resetFilters()">
+                        <span>↺</span>
+                        Reset All
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>📋 Specialization</label>
+                    <select id="filterSpecialization">
+                        <option value="">All Specializations</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>🌍 Country</label>
+                    <select id="filterCountry">
+                        <option value="">All Countries</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>📍 City</label>
+                    <select id="filterCity">
+                        <option value="">All Cities</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>👥 Gender</label>
+                    <select id="filterGender">
+                        <option value="">All Genders</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>📊 Min Experience (Years)</label>
+                    <input type="number" id="filterMinExp" min="0" value="0">
+                </div>
+
+                <div class="filter-group">
+                    <label>📈 Max Experience (Years)</label>
+                    <input type="number" id="filterMaxExp" min="0" value="15">
+                </div>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="btn btn-primary" onclick="applyFilters()">
+                    <span>✓</span>
+                    Apply Filters
+                </button>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="card kpi-card" style="animation-delay: 50ms">
+                <div class="kpi-content">
+                    <div class="kpi-data">
+                        <div class="kpi-label">Total Candidates</div>
+                        <div class="kpi-value" id="statTotalCandidates">-</div>
+                    </div>
+                    <div class="kpi-icon-wrapper">👨‍💼</div>
+                </div>
+            </div>
+
+            <div class="card kpi-card" style="animation-delay: 100ms">
+                <div class="kpi-content">
+                    <div class="kpi-data">
+                        <div class="kpi-label">Avg Salary</div>
+                        <div class="kpi-value" id="statAvgSalary">-</div>
+                    </div>
+                    <div class="kpi-icon-wrapper">💰</div>
+                </div>
+            </div>
+
+            <div class="card kpi-card" style="animation-delay: 150ms">
+                <div class="kpi-content">
+                    <div class="kpi-data">
+                        <div class="kpi-label">Avg Experience</div>
+                        <div class="kpi-value" id="statAvgExperience">-</div>
+                    </div>
+                    <div class="kpi-icon-wrapper">⏱️</div>
+                </div>
+            </div>
+
+            <div class="card kpi-card" style="animation-delay: 200ms">
+                <div class="kpi-content">
+                    <div class="kpi-data">
+                        <div class="kpi-label">Avg Certificates</div>
+                        <div class="kpi-value" id="statAvgCertificates">-</div>
+                    </div>
+                    <div class="kpi-icon-wrapper">🎓</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card chart-container full-width" style="animation-delay: 250ms">
+            <div class="chart-header">
+                <div class="chart-icon">🗺️</div>
+                <h3 class="chart-title">Global Candidate Distribution</h3>
+            </div>
+            <div id="chartWorldMap" class="chart chart-large"></div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="card chart-container" style="animation-delay: 300ms">
+                <div class="chart-header">
+                    <div class="chart-icon">📊</div>
+                    <h3 class="chart-title">Top Countries</h3>
+                </div>
+                <div id="chartCountry" class="chart"></div>
+            </div>
+
+            <div class="card chart-container" style="animation-delay: 350ms">
+                <div class="chart-header">
+                    <div class="chart-icon">🌆</div>
+                    <h3 class="chart-title">Top 10 Cities</h3>
+                </div>
+                <div id="chartCity" class="chart"></div>
+            </div>
+
+            <div class="card chart-container" style="animation-delay: 400ms">
+                <div class="chart-header">
+                    <div class="chart-icon">📋</div>
+                    <h3 class="chart-title">Specializations</h3>
+                </div>
+                <div id="chartSpecialization" class="chart"></div>
+            </div>
+
+            <div class="card chart-container" style="animation-delay: 450ms">
+                <div class="chart-header">
+                    <div class="chart-icon">👥</div>
+                    <h3 class="chart-title">Gender Distribution</h3>
+                </div>
+                <div id="chartGender" class="chart"></div>
+            </div>
+
+            <div class="card chart-container full-width" style="animation-delay: 500ms">
+                <div class="chart-header">
+                    <div class="chart-icon">💵</div>
+                    <h3 class="chart-title">Average Salary by Specialization</h3>
+                </div>
+                <div id="chartSalary" class="chart"></div>
+            </div>
+
+            <div class="card chart-container full-width" style="animation-delay: 550ms">
+                <div class="chart-header">
+                    <div class="chart-icon">📈</div>
+                    <h3 class="chart-title">Salary vs Experience Trend</h3>
+                </div>
+                <div id="chartSalaryExperience" class="chart"></div>
+            </div>
+
+            <div class="card chart-container full-width" style="animation-delay: 600ms">
+                <div class="chart-header">
+                    <div class="chart-icon">🎯</div>
+                    <h3 class="chart-title">Certificates Impact on Salary</h3>
+                </div>
+                <div id="chartCertificatesSalary" class="chart"></div>
+            </div>
+
+            <div class="card chart-container" style="animation-delay: 650ms">
+                <div class="chart-header">
+                    <div class="chart-icon">🌎</div>
+                    <h3 class="chart-title">Continental Distribution</h3>
+                </div>
+                <div id="chartContinent" class="chart"></div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2025 Global Recruiting Dashboard | Professional Edition | Powered by AmCharts 5 & Flask</p>
+            <p style="margin-top: 0.5rem; font-size: 0.875rem;">Data Visualization Course Project</p>
+        </footer>
+    </div>
+
+    <script>
+        const CONFIG = {
+            API_URL: 'http://localhost:5000/api',
+            API_TIMEOUT: 10000, 
+            ANIMATION_DURATION: 1000,
+            CHART_COLORS: {
+                primary: 0x1e6bb8,
+                secondary: 0x2d9d78,
+                accent: 0x8b5cf6,
+                warning: 0xf59e0b,
+                danger: 0xef4444,
+                info: 0x06b6d4
+            }
+        }; 
+
+        const state = {
+            charts: {},
+            filters: {},
+            data: {},
+            showPageLog: false
+        };
+
+        const utils = {
+            showLoading: () => document.getElementById('loadingOverlay').style.display = 'flex',
+            hideLoading: () => document.getElementById('loadingOverlay').style.display = 'none',
+            
+            showMessage: (type, message) => {
+                const el = document.getElementById(type === 'success' ? 'successMsg' : 'errorMsg');
+                el.textContent = `${type === 'success' ? '✓' : '✕'} ${message}`;
+                el.style.display = 'flex';
+                setTimeout(() => el.style.display = 'none', 5000);
+            },
+
+            animateValue: (id, start, end, duration = 1000) => {
+                const el = document.getElementById(id);
+                if (!el) return; 
+                const range = end - start;
+                const increment = range / (duration / 16);
+                let current = start;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                        current = end;
+                        clearInterval(timer);
+                    }
+                    el.textContent = Math.round(current).toLocaleString();
+                }, 16);
+            },
+
+
+            formatNumber: (num) => num ? Math.round(num).toLocaleString() : 0,
+            
+            getFilterParams: () => {
+                const params = new URLSearchParams();
+                const spec = document.getElementById('filterSpecialization').value;
+                const country = document.getElementById('filterCountry').value;
+                const city = document.getElementById('filterCity').value;
+                const gender = document.getElementById('filterGender').value;
+                const minExp = document.getElementById('filterMinExp').value;
+                const maxExp = document.getElementById('filterMaxExp').value;
+
+                if (spec) params.append('specialization', spec);
+                if (country) params.append('country', country);
+                if (city) params.append('city', city);
+                if (gender) params.append('gender', gender);
+                if (minExp) params.append('min_experience', minExp);
+                if (maxExp) params.append('max_experience', maxExp);
+
+                return params.toString();
+            }
+        };
+
+        const api = {
+            async fetchData(endpoint) {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), CONFIG.API_TIMEOUT);
+                try {
+                    const response = await fetch(`${CONFIG.API_URL}/${endpoint}`, { signal: controller.signal });
+                    clearTimeout(timeout);
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    clearTimeout(timeout);
+                    if (err.name === 'AbortError') {
+                        utils.showMessage('error', `API call timed out after ${CONFIG.API_TIMEOUT/1000}s`);
+                        throw new Error('API Timeout');
+                    }
+                    utils.showMessage('error', 'Failed to reach API. See console for details.');
+                    console.error('API fetch error', err);
+                    throw err;
+                }
+            }
+        };
+        window.addEventListener('error', (e) => {
+            const msg = e.message + (e.filename ? ` at ${e.filename}:${e.lineno}:${e.colno}` : '');
+            console.error(e.error || e);
+            try {
+                const errEl = document.getElementById('errorMsg');
+                if (errEl) {
+                    errEl.textContent = '✕ JS Error: ' + msg + '\n' + (e.error && e.error.stack ? e.error.stack : '');
+                    errEl.style.display = 'flex';
+                }
+            } catch (err) {
+                console.error('Failed to display error in UI', err);
+            }
+        });
+
+        window.addEventListener('unhandledrejection', (e) => {
+            const reason = e.reason || e;
+            console.error('Unhandled Rejection:', reason);
+            try {
+                const errEl = document.getElementById('errorMsg');
+                if (errEl) {
+                    const message = reason && reason.message ? reason.message : String(reason);
+                    errEl.textContent = '✕ Unhandled Rejection: ' + message + '\n' + (reason && reason.stack ? reason.stack : '');
+                    errEl.style.display = 'flex';
+                }
+            } catch (err) {
+                console.error('Failed to display rejection in UI', err);
+            }
+
+        });
+
+        const chartManager = {
+            dispose(chartId) {
+                if (state.charts[chartId]) {
+                    state.charts[chartId].dispose();
+                    delete state.charts[chartId];
+                }
+            },
+
+            create(containerId, setup) {
+                this.dispose(containerId);
+
+                const containerEl = document.getElementById(containerId);
+                if (containerEl) {
+                    containerEl.innerHTML = '';
+                    containerEl.style.position = containerEl.style.position || 'relative';
+                    containerEl.style.minHeight = containerEl.style.minHeight || '260px';
+
+                    const busy = document.createElement('div');
+                    busy.className = 'chart-rendering';
+                    busy.textContent = 'Rendering chart...';
+                    busy.style.position = 'absolute';
+                    busy.style.left = '12px';
+                    busy.style.top = '12px';
+                    busy.style.zIndex = 50;
+                    busy.style.fontSize = '12px';
+                    busy.style.color = 'var(--color-text-muted)';
+                    containerEl.appendChild(busy);
+                }
+
+                const root = am5.Root.new(containerId);
+                root.setThemes([am5themes_Animated.new(root)]);
+                state.charts[containerId] = root;
+                const chart = setup(root);
+
+                setTimeout(() => {
+                    try {
+                        const cel = document.getElementById(containerId);
+                        if (cel) {
+                            const busy = cel.querySelector('.chart-rendering');
+                            if (busy) busy.remove();
+                        }
+                        window.dispatchEvent(new Event('resize'));
+                    } catch (err) {
+                        console.debug('chart layout nudge failed', err);
+                    }
+                }, 120);
+
+                console.debug('chartManager: created chart for', containerId);
+                return chart;
+            },
+
+        };
+
+    function uiLog(msg, level = 'info', force = false) {
+        try {
+            if (!force && !(state && state.showPageLog)) return;
+            let log = document.getElementById('pageLog');
+            if (!log) {
+                log = document.createElement('div');
+                log.id = 'pageLog';
+                document.body.appendChild(log);
+            }
+
+            const entry = document.createElement('div');
+            entry.className = 'log-entry ' + (level === 'success' ? 'success' : level === 'fail' ? 'fail' : 'info');
+            entry.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+            log.appendChild(entry);
+
+            const MAX_LOG_ENTRIES = 300;
+            while (log.children.length > MAX_LOG_ENTRIES) {
+                log.removeChild(log.firstChild);
+            }
+
+            log.style.display = 'block';
+            const t = document.getElementById('logToggle');
+            if (t) t.classList.toggle('active', true);
+            log.scrollTop = log.scrollHeight;
+        } catch (e) { console.debug('uiLog failed', e); }
+    }
+
+    async function initApp() {
+        try {
+            console.debug('initApp: start');
+            uiLog('init: start', 'info');
+            utils.showLoading();
+            console.debug('initApp: loading filter options');
+            uiLog('loading filter options...');
+            await loadFilterOptions();
+
+            document.querySelectorAll('.chart-container').forEach((container) => {
+                container.style.opacity = '1';
+            });
+
+            console.debug('initApp: loading dashboard');
+            uiLog('loading dashboard...', 'info');
+            await loadDashboard();
+            uiLog('dashboard loaded', 'success');
+            
+            document.querySelectorAll('.kpi-card').forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.classList.add('animate-scale-in');
+                }, 50 * (index + 1));
+            });
+
+            document.querySelectorAll('.chart-container').forEach((container, index) => {
+                setTimeout(() => {
+                    container.classList.add('animate-slide-up');
+                }, 250 + (50 * index));
+            });
+
+            utils.hideLoading();
+            utils.showMessage('success', 'Dashboard loaded successfully!');
+        } catch (error) {
+            utils.hideLoading();
+            uiLog('Failed to load dashboard: ' + (error && error.message ? error.message : String(error)), 'fail');
+            const errEl = document.getElementById('errorMsg');
+            if (errEl) {
+                errEl.textContent = '✕ Failed to load dashboard: ' + (error && error.message ? error.message : String(error));
+                errEl.style.display = 'flex';
+            }
+
+            try {
+                console.error('Error stack (console only):', error && error.stack ? error.stack : JSON.stringify(error, Object.getOwnPropertyNames(error)));
+            } catch (e) {
+                console.error('Failed to render stack in DOM', e);
+            }
+
+            utils.showMessage('error', 'Failed to load dashboard: ' + (error && error.message ? error.message : String(error)));
+            console.error(error);
+
+        }
+    }
+
+    async function loadFilterOptions() {
+        console.debug('Loading: Filter Options');
+        const data = await api.fetchData('filters');
+
+        ['specialization', 'country', 'city', 'gender'].forEach(type => {
+            const select = document.getElementById(`filter${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            const items = data[`${type}s`] || data[type === 'country' ? 'countries' : `${type}s`];
+            
+            if (items) {
+                items.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item[type === 'specialization' || type === 'city' || type === 'gender' ? type : 'country_name'];
+                    option.textContent = option.value;
+                    select.appendChild(option);
+                });
+            }
+        });
+
+        document.getElementById('filterMaxExp').value = data.experience_range?.max || 15;
+    }
+
+    async function loadDashboard() {
+        const params = utils.getFilterParams();
+
+        const loaders = [
+            ['Summary', loadSummaryStats],
+            ['World Map', loadWorldMap],
+            ['Country Chart', loadCountryChart],
+            ['City Chart', loadCityChart],
+            ['Specialization Chart', loadSpecializationChart],
+            ['Gender Chart', loadGenderChart],
+            ['Salary Chart', loadSalaryChart],
+            ['Salary vs Experience', loadSalaryExperienceChart],
+            ['Certificates vs Salary', loadCertificatesSalaryChart],
+            ['Continent Chart', loadContinentChart]
+        ];
+
+        for (const [name, fn] of loaders) {
+            console.debug(`Starting: ${name}`);
+            uiLog(`Starting: ${name}`, 'info');
+            try {
+                await fn(params);
+                console.debug(`Success: ${name}`);
+                uiLog(`Success: ${name}`, 'success');
+            } catch (err) {
+                console.debug(`Failed: ${name} -> ${err && err.message ? err.message : String(err)}`);
+                uiLog(`Failed: ${name} -> ${err && err.message ? err.message : String(err)}`, 'fail');
+            }
+        }
+    }
+
+    async function applyFilters() {
+        try {
+            utils.showLoading();
+            await loadDashboard();
+            utils.hideLoading();
+            utils.showMessage('success', 'Filters applied successfully!');
+        } catch (error) {
+            utils.hideLoading();
+            utils.showMessage('error', 'Failed to apply filters');
+        }
+    }
+
+    async function resetFilters() {
+        document.getElementById('filterSpecialization').value = '';
+        document.getElementById('filterCountry').value = '';
+        document.getElementById('filterCity').value = '';
+        document.getElementById('filterGender').value = '';
+        document.getElementById('filterMinExp').value = '0';
+        document.getElementById('filterMaxExp').value = '15';
+        await applyFilters();
+    }
+
+    async function loadSummaryStats(params) {
+        console.log('Loading: Summary Stats', params);
+        const data = await api.fetchData(`stats/summary?${params}`);
+        
+        utils.animateValue('statTotalCandidates', 0, data.total_candidates || 0);
+        utils.animateValue('headerTotalCandidates', 0, data.total_candidates || 0);
+        
+        const avgSalary = data.avg_salary ? Math.round(data.avg_salary) : 0;
+        document.getElementById('statAvgSalary').textContent = avgSalary.toLocaleString();
+        const headerAvgSalaryEl = document.getElementById('headerAvgSalaryValue');
+        if (headerAvgSalaryEl) utils.animateValue('headerAvgSalaryValue', 0, avgSalary);
+        
+        const avgExp = data.avg_experience ? data.avg_experience.toFixed(1) + ' yrs' : '0';
+        document.getElementById('statAvgExperience').textContent = avgExp;
+        const headerAvgExpEl = document.getElementById('headerAvgExpValue');
+        if (headerAvgExpEl) headerAvgExpEl.textContent = avgExp;
+            
+        document.getElementById('statAvgCertificates').textContent = 
+            data.avg_certificates ? data.avg_certificates.toFixed(1) : '0';
+    }
+
+    async function loadWorldMap(params) {
+        console.log('Loading: World Map', params);
+        const data = await api.fetchData(`stats/by-country?${params}`);
+        
+        chartManager.create('chartWorldMap', (root) => {
+            const chart = root.container.children.push(am5map.MapChart.new(root, {
+                panX: "rotateX",
+                panY: "translateY",
+                projection: am5map.geoMercator()
+            }));
+
+            const polygonSeries = chart.series.push(am5map.MapPolygonSeries.new(root, {
+                geoJSON: am5geodata_worldLow,
+                exclude: ["AQ"]
+            }));
+
+            polygonSeries.mapPolygons.template.setAll({
+                tooltipText: "{name}",
+                fill: am5.color(0xf1f5f9),
+                stroke: am5.color(0xe2e8f0),
+                strokeWidth: 1
+            });
+
+            polygonSeries.mapPolygons.template.states.create("hover", {
+                fill: am5.color(CONFIG.CHART_COLORS.primary),
+                fillOpacity: 0.3
+            });
+
+            const pointSeries = chart.series.push(am5map.MapPointSeries.new(root, {}));
+
+            pointSeries.bullets.push(() => {
+                return am5.Bullet.new(root, {
+                    sprite: am5.Circle.new(root, {
+                        radius: 10,
+                        fill: am5.color(CONFIG.CHART_COLORS.accent),
+                        stroke: am5.color(0xffffff),
+                        strokeWidth: 3,
+                        tooltipText: "{country_name}: {value} candidates",
+                        tooltipY: 0
+                    })
+                });
+            });
+
+            const coords = {
+                'EG': [30.8025, 26.8206], 'US': [-95.7129, 37.0902],
+                'GB': [-3.4360, 55.3781], 'DE': [10.4515, 51.1657],
+                'AE': [53.8478, 23.4241], 'SA': [45.0792, 23.8859],
+                'IN': [78.9629, 20.5937], 'CA': [-106.3468, 56.1304]
+            };
+
+            pointSeries.data.setAll(data.map(item => ({
+                geometry: { type: "Point", coordinates: coords[item.id] || [0, 0] },
+                country_name: item.country_name,
+                value: item.value
+            })));
+
+            chart.appear(CONFIG.ANIMATION_DURATION, 100);
+            return chart;
+        });
+    }
+
+    async function loadCountryChart(params) {
+        console.log('Loading: Country Chart', params);
+        const data = await api.fetchData(`stats/by-country?${params}`);
+        
+        chartManager.create('chartCountry', (root) => {
+            const chart = root.container.children.push(am5xy.XYChart.new(root, {}));
+
+            const yAxis = chart.yAxes.push(am5xy.CategoryAxis.new(root, {
+                categoryField: "country_name",
+                renderer: am5xy.AxisRendererY.new(root, { minGridDistance: 20 })
+            }));
+            yAxis.data.setAll(data);
+
+            const xAxis = chart.xAxes.push(am5xy.ValueAxis.new(root, {
+                renderer: am5xy.AxisRendererX.new(root, {})
+            }));
+
+            const series = chart.series.push(am5xy.ColumnSeries.new(root, {
+                xAxis, yAxis,
+                valueXField: "value",
+                categoryYField: "country_name",
+                tooltip: am5.Tooltip.new(root, { labelText: "{categoryY}: {valueX}" })
+            }));
+
+            series.columns.template.setAll({
+                cornerRadiusTR: 8,
+                cornerRadiusBR: 8,
+                fillGradient: am5.LinearGradient.new(root, {
+                    stops: [
+                        { color: am5.color(CONFIG.CHART_COLORS.primary) },
+                        { color: am5.color(CONFIG.CHART_COLORS.secondary) }
+                    ]
+                })
+            });
+
+            series.data.setAll(data);
+            series.appear(CONFIG.ANIMATION_DURATION);
+            return chart;
+        });
+    }
+
+    async function loadCityChart(params) {
+        console.log('Loading: City Chart', params);
+        const data = (await api.fetchData(`stats/by-city?${params}`)).slice(0, 10);
+
+        chartManager.create('chartCity', (root) => {
+            const chart = root.container.children.push(am5xy.XYChart.new(root, {
+                layout: root.verticalLayout
+            }));
+
+            const xRenderer = am5xy.AxisRendererX.new(root, {});
+            xRenderer.labels.template.setAll({ fontSize: 12, paddingTop: 6, paddingBottom: 6, maxWidth: 120, oversizedBehavior: 'wrap' });
+
+            const xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(root, {
+                categoryField: "city",
+                renderer: xRenderer
+            }));
+            xAxis.data.setAll(data);
+            const yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
+                renderer: am5xy.AxisRendererY.new(root, { minGridDistance: 20 })
+            }));
+
+            const series = chart.series.push(am5xy.ColumnSeries.new(root, {
+                xAxis, yAxis,
+                valueYField: "count",
+                categoryXField: "city",
+                tooltip: am5.Tooltip.new(root, { labelText: "{categoryX}: {valueY}" })
+            }));
+
+            series.columns.template.setAll({
+                cornerRadiusTL: 8,
+                cornerRadiusTR: 8,
+                cornerRadiusBR: 8,
+                cornerRadiusBL: 8,
+                strokeOpacity: 0,
+                height: am5.percent(60),
+                fillGradient: am5.LinearGradient.new(root, {
+                    stops: [
+                        { color: am5.color(CONFIG.CHART_COLORS.primary) },
+                        { color: am5.color(CONFIG.CHART_COLORS.secondary) }
+                    ],
+                    rotation: 90
+                })
+            });
+
+            series.bullets.push((root, series, dataItem) => {
+                const value = dataItem.get('valueY');
+                const label = am5.Label.new(root, {
+                    text: value ? value.toLocaleString() : '',
+                    centerY: am5.percent(50),
+                    x: am5.percent(100),
+                    dx: 10,
+                    textAlign: 'left',
+                    fontSize: 12,
+                    fontWeight: '700',
+                    fill: am5.color(0x0f172a)
+                });
+                return am5.Bullet.new(root, { sprite: label });
+            });
+
+            if (xRenderer && xRenderer.grid && xRenderer.grid.template && typeof xRenderer.grid.template.set === 'function') {
+                xRenderer.grid.template.set('visible', false);
+            } else {
+                console.warn('xRenderer.grid.template not available to set visible');
+            }
+            yAxis.get('renderer').labels.template.setAll({ fontSize: 11, fill: am5.color(0x64748b) });
+
+            series.data.setAll(data);
+            series.appear(CONFIG.ANIMATION_DURATION);
+            return chart;
+        });
+    }
+
+    async function loadSpecializationChart(params) {
+        console.log('Loading: Specialization Chart', params);
+        const data = await api.fetchData(`stats/by-specialization?${params}`);
+
+        chartManager.create('chartSpecialization', (root) => {
+            const chart = root.container.children.push(am5percent.PieChart.new(root, {
+                layout: root.horizontalLayout
+            }));
+
+            if (chart && typeof chart.set === 'function') {
+                chart.set("colors", am5.ColorSet.new(root, {
+                    colors: [
+                        am5.color(CONFIG.CHART_COLORS.primary),
+                        am5.color(CONFIG.CHART_COLORS.secondary),
+                        am5.color(CONFIG.CHART_COLORS.accent),
+                        am5.color(CONFIG.CHART_COLORS.warning),
+                        am5.color(CONFIG.CHART_COLORS.info),
+                        am5.color(CONFIG.CHART_COLORS.danger)
+                    ]
+                }));
+            } else {
+                console.warn('chart.set is not available');
+            }
+
+            const series = chart.series.push(am5percent.PieSeries.new(root, {
+                valueField: "count",
+                categoryField: "specialization",
+                alignLabels: false
+            }));
+
+            if (series && typeof series.set === 'function') {
+                series.set("radius", am5.percent(100));
+                series.set("innerRadius", am5.percent(60));
+            } else {
+                console.warn('series.set not available for donut configuration');
+            }
+
+            series.labels.template.setAll({ disabled: true });
+
+            series.ticks.template.setAll({ visible: false });
+
+            series.slices.template.setAll({ stroke: am5.color(0xffffff), strokeWidth: 2 });
+
+            series.data.setAll(data);
+            series.appear(CONFIG.ANIMATION_DURATION);
+
+            const legend = chart.children.push(am5.Legend.new(root, {
+                layout: root.horizontalLayout,
+                centerX: am5.percent(50),
+                x: am5.percent(50),
+                width: am5.percent(100),
+                paddingTop: 8
+            }));
+
+            legend.labels.template.setAll({ fontSize: 11, maxWidth: 120, oversizedBehavior: 'wrap' });
+            legend.markers.template.setAll({ width: 12, height: 12, cornerRadius: 6 });
+
+            legend.data.setAll(series.dataItems);
+
+            return chart;
+        });
+    }
+
+    async function loadGenderChart(params) {
+        console.log('Loading: Gender Chart', params);
+        const data = await api.fetchData(`stats/gender-distribution?${params}`);
+        
+        chartManager.create('chartGender', (root) => {
+            const chart = root.container.children.push(am5percent.PieChart.new(root, {
+                layout: root.verticalLayout,
+                innerRadius: am5.percent(40)
+            }));
+
+            const series = chart.series.push(am5percent.PieSeries.new(root, {
+                valueField: "count",
+                categoryField: "gender",
+                alignLabels: false
+            }));
+
+            series.labels.template.setAll({
+                text: "{category}: {value}",
+                fontSize: 14
+            });
+
+            series.slices.template.setAll({
+                strokeWidth: 3,
+                stroke: am5.color(0xffffff)
+            });
+
+            series.data.setAll(data);
+            series.appear(CONFIG.ANIMATION_DURATION);
+            return chart;
+        });
+    }
+
+    async function loadSalaryChart(params) {
+        console.log('Loading: Salary Chart', params);
+        const data = await api.fetchData(`stats/salary-by-specialization?${params}`);
+        console.debug('Salary Chart payload', Array.isArray(data) ? data.length : typeof data, data && data.slice ? data.slice(0,3) : data);
+        const elSalary = document.getElementById('chartSalary');
+        let overlaySalary = null;
+        if (elSalary) {
+            elSalary.style.border = '1px dashed rgba(255,255,255,0.04)';
+            elSalary.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.01), transparent)';
+            const sample = Array.isArray(data) ? JSON.stringify(data.slice(0,6), null, 0) : String(data);
+            overlaySalary = document.createElement('div');
+            overlaySalary.className = 'chart-debug-sample';
+            overlaySalary.innerText = 'Debug sample: ' + sample;
+            elSalary.appendChild(overlaySalary);
+        }
+        if (!data || (Array.isArray(data) && data.length === 0)) {
+            if (elSalary) {
+                if (overlaySalary) overlaySalary.remove();
+                elSalary.innerHTML = '<div style="padding:1rem;color:var(--color-text-muted)">No data available for Average Salary by Specialization.</div>';
+            }
+            return;
+        }
+        if (elSalary && elSalary.parentElement) {
+            elSalary.parentElement.style.opacity = '1';
+            elSalary.style.opacity = '1';
+        }
+
+        if (overlaySalary) overlaySalary.remove();
+
+        const cleaned = data.map(d => ({
+            ...d,
+            avg_salary: d.avg_salary ? Number(d.avg_salary) : 0,
+            min_salary: d.min_salary ? Number(d.min_salary) : 0,
+            max_salary: d.max_salary ? Number(d.max_salary) : 0
+        }));
+        
+        chartManager.create('chartSalary', (root) => {
+            const chart = root.container.children.push(am5xy.XYChart.new(root, {}));
+            const xAxis = chart.xAxes.push(am5xy.ValueAxis.new(root, {
+                renderer: am5xy.AxisRendererX.new(root, {}),
+                min: 0,
+                extraMax: 0.1
+            }));
+            xAxis.get('renderer').labels.template.setAll({ fill: am5.color(0x94a3b8), fontSize: 11 });
+            
+            const yAxis = chart.yAxes.push(am5xy.CategoryAxis.new(root, {
+                categoryField: "specialization",
+                renderer: am5xy.AxisRendererY.new(root, { minGridDistance: 20 })
+            }));
+            yAxis.data.setAll(cleaned);
+            yAxis.get('renderer').labels.template.setAll({ fill: am5.color(0x94a3b8), fontSize: 13 });
+
+            const series = chart.series.push(am5xy.ColumnSeries.new(root, {
+                xAxis, yAxis,
+                valueXField: "avg_salary",
+                categoryYField: "specialization",
+                tooltip: am5.Tooltip.new(root, { labelText: "{categoryY}: {valueX.formatNumber('#,')}" })
+            }));
+
+            series.columns.template.setAll({
+                cornerRadiusTR: 8,
+                cornerRadiusBR: 8,
+                fillGradient: am5.LinearGradient.new(root, {
+                    stops: [
+                        { color: am5.color(0x4facfe) },
+                        { color: am5.color(0x00f2fe) }
+                    ]
+                })
+            });
+
+            series.data.setAll(cleaned);
+            series.appear(CONFIG.ANIMATION_DURATION);
+            return chart;
+        });
+    }
+
+    async function loadSalaryExperienceChart(params) {
+        console.log('Loading: Salary vs Experience Chart', params);
+        const data = await api.fetchData(`stats/salary-vs-experience?${params}`);
+        
+        const elExp = document.getElementById('chartSalaryExperience');
+        
+        if (!data || (Array.isArray(data) && data.length === 0)) {
+            if (elExp) {
+                elExp.innerHTML = '<div style="padding:1rem;color:var(--color-text-muted)">No data available for Salary vs Experience.</div>';
+            }
+            return;
+        }
+
+        const cleaned = data
+            .map(d => ({
+                years_of_experience: Number(d.years_of_experience) || 0,
+                avg_salary: Number(d.avg_salary) || 0
+            }))
+            .filter(d => d.avg_salary > 0)
+            .sort((a, b) => a.years_of_experience - b.years_of_experience);
+
+        console.log('Cleaned data:', cleaned);
+
+        chartManager.create('chartSalaryExperience', (root) => {
+            const chart = root.container.children.push(am5xy.XYChart.new(root, {
+                paddingLeft: 0,
+                paddingRight: 20
+            }));
+
+            const xAxis = chart.xAxes.push(am5xy.ValueAxis.new(root, {
+                renderer: am5xy.AxisRendererX.new(root, {
+                    minGridDistance: 50
+                }),
+                min: 0,
+                strictMinMax: true
+            }));
+
+            xAxis.children.moveValue(am5.Label.new(root, {
+                text: "Years of Experience",
+                x: am5.p50,
+                centerX: am5.p50,
+                paddingTop: 10,
+                fontWeight: "600",
+                fontSize: 13
+            }), xAxis.children.length - 1);
+
+            const yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
+                renderer: am5xy.AxisRendererY.new(root, {
+                    minGridDistance: 40
+                }),
+                min: 0,
+                numberFormat: "#,###"
+            }));
+
+            yAxis.children.moveValue(am5.Label.new(root, {
+                text: "Average Salary",
+                y: am5.p50,
+                centerY: am5.p50,
+                rotation: -90,
+                paddingRight: 10,
+                fontWeight: "600",
+                fontSize: 13
+            }), 0);
+
+            const series = chart.series.push(am5xy.LineSeries.new(root, {
+                xAxis: xAxis,
+                yAxis: yAxis,
+                valueYField: "avg_salary",
+                valueXField: "years_of_experience",
+                tooltip: am5.Tooltip.new(root, {
+                    labelText: "Experience: {valueX} years\nAverage Salary: {valueY.formatNumber('#,###')}"
+                })
+            }));
+
+            series.strokes.template.setAll({
+                strokeWidth: 4,
+                stroke: am5.color(CONFIG.CHART_COLORS.primary)
+            });
+
+            series.fills.template.setAll({
+                fillOpacity: 0.15,
+                visible: true,
+                fill: am5.color(CONFIG.CHART_COLORS.primary)
+            });
+
+            series.bullets.push(() => {
+                const circle = am5.Circle.new(root, {
+                    radius: 7,
+                    fill: am5.color(CONFIG.CHART_COLORS.primary),
+                    stroke: am5.color(0xffffff),
+                    strokeWidth: 3
+                });
+
+                circle.states.create("hover", {
+                    radius: 10
+                });
+
+                return am5.Bullet.new(root, {
+                    sprite: circle
+                });
+            });
+
+            series.data.setAll(cleaned);
+
+            chart.set("cursor", am5xy.XYCursor.new(root, {
+                behavior: "none"
+            }));
+
+
+            series.appear(1000);
+            chart.appear(1000, 100);
+
+            return chart;
+        });
+    }
+
+    async function loadCertificatesSalaryChart(params) {
+        console.log('Loading: Certificates vs Salary Chart', params);
+        const data = await api.fetchData(`stats/certificates-vs-salary?${params}`);
+        console.debug('Certificates vs Salary payload', Array.isArray(data) ? data.length : typeof data, data && data.slice ? data.slice(0,6) : data);
+        const elCert = document.getElementById('chartCertificatesSalary');
+        let overlayCert = null;
+        if (elCert) {
+            elCert.style.border = '1px dashed rgba(255,255,255,0.04)';
+            elCert.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.01), transparent)';
+            const sample = Array.isArray(data) ? JSON.stringify(data.slice(0,6), null, 0) : String(data);
+            overlayCert = document.createElement('div');
+            overlayCert.className = 'chart-debug-sample';
+            overlayCert.innerText = 'Debug sample: ' + sample;
+            elCert.appendChild(overlayCert);
+        }
+        if (!data || (Array.isArray(data) && data.length === 0)) {
+            if (elCert) {
+                if (overlayCert) overlayCert.remove();
+                elCert.innerHTML = '<div style="padding:1rem;color:var(--color-text-muted)">No data available for Certificates vs Salary.</div>';
+            }
+            return;
+        }
+        if (elCert && elCert.parentElement) {
+            elCert.parentElement.style.opacity = '1';
+            elCert.style.opacity = '1';
+        }
+        if (overlayCert) overlayCert.remove();
+
+        const cleaned = data.map(d => ({
+            num_certificates: Number(d.num_certificates),
+            expected_salary: d.expected_salary ? Number(d.expected_salary) : 0,
+            years_of_experience: d.years_of_experience ? Number(d.years_of_experience) : 0,
+            specialization: d.specialization || ''
+        }));
+
+        chartManager.create('chartCertificatesSalary', (root) => {
+            const chart = root.container.children.push(am5xy.XYChart.new(root, {
+                paddingRight: 40
+            }));
+
+            const xAxis = chart.xAxes.push(am5xy.ValueAxis.new(root, {
+                renderer: am5xy.AxisRendererX.new(root, {}),
+                min: 0,
+                extraMax: 0.2
+            }));
+            xAxis.get('renderer').labels.template.setAll({ fontSize: 11, fill: am5.color(0x94a3b8) });
+
+            const yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
+                renderer: am5xy.AxisRendererY.new(root, {}),
+                min: 0,
+                extraMax: 0.15
+            }));
+            yAxis.get('renderer').labels.template.setAll({ fontSize: 11, fill: am5.color(0x94a3b8) });
+
+            const series = chart.series.push(am5xy.LineSeries.new(root, {
+                xAxis, yAxis,
+                valueYField: "expected_salary",
+                valueXField: "num_certificates",
+                tooltip: am5.Tooltip.new(root, { labelText: "{specialization} | {num_certificates} certs | {years_of_experience} yrs\nSalary: {expected_salary.formatNumber('#,')}" })
+            }));
+
+            series.strokes.template.setAll({ visible: false });
+
+            series.bullets.clear();
+            series.bullets.push((root, series, dataItem) => {
+                const ctx = dataItem.get('dataContext') || {};
+                const yrs = Number(ctx.years_of_experience) || 0;
+                const radius = Math.max(4, Math.min(12, Math.round(yrs / 1.5) + 4));
+
+                const circle = am5.Circle.new(root, {
+                    radius,
+                    fill: am5.color(CONFIG.CHART_COLORS.accent),
+                    fillOpacity: 0.82,
+                    stroke: am5.color(0xffffff),
+                    strokeWidth: 2
+                });
+
+                circle.states.create("hover", {
+                    scale: 1.25
+                });
+
+                return am5.Bullet.new(root, { sprite: circle });
+            });
+
+            series.data.setAll(cleaned);
+
+            if (xAxis && typeof xAxis.set === 'function') {
+                xAxis.set('title', am5.Label.new(root, { text: 'Certificates', fontSize: 12, fill: am5.color(0x64748b) }));
+            }
+            if (yAxis && typeof yAxis.set === 'function') {
+                yAxis.set('title', am5.Label.new(root, { text: 'Expected Salary', fontSize: 12, fill: am5.color(0x64748b) }));
+            }
+
+            const plotContainer = chart.get ? chart.get('plotContainer') : (chart.plotContainer || null);
+            if (plotContainer && typeof plotContainer.set === 'function') {
+                plotContainer.set('layer', 0);
+                plotContainer.set('mask', undefined);
+            }
+
+            if (yAxis.get && yAxis.get('renderer')) {
+                yAxis.get('renderer').grid.template.setAll({ stroke: am5.color(0xedeff2), strokeOpacity: 1 });
+            }
+            if (xAxis.get && xAxis.get('renderer')) {
+                xAxis.get('renderer').labels.template.setAll({ fontSize: 11, fill: am5.color(0x64748b) });
+            }
+            if (yAxis.get && yAxis.get('renderer')) {
+                yAxis.get('renderer').labels.template.setAll({ fontSize: 11, fill: am5.color(0x64748b) });
+            }
+
+            const salaryVals = cleaned.map(r => Number(r.expected_salary) || 0);
+            const maxSalary = Math.max(...salaryVals, 0);
+            if (yAxis && typeof yAxis.set === 'function') {
+                yAxis.set('max', Math.ceil(maxSalary * 1.08));
+            }
+
+            const elCert = document.getElementById('chartCertificatesSalary');
+            if (elCert) {
+                const note = document.createElement('div');
+                note.style.position = 'absolute';
+                note.style.right = '12px';
+                note.style.bottom = '8px';
+                note.style.fontSize = '11px';
+                note.style.color = 'var(--color-text-muted)';
+                note.style.pointerEvents = 'none';
+                note.textContent = `count: ${cleaned.length} max: ${Math.round(maxSalary)}`;
+                elCert.appendChild(note);
+            }
+            series.data.setAll(cleaned);
+
+            chart.set("cursor", am5xy.XYCursor.new(root, {
+                behavior: "none"
+            }));
+
+
+            series.appear(1000);
+            chart.appear(1000, 100);
+
+            return chart;
+
+            series.appear(CONFIG.ANIMATION_DURATION);
+            return chart;
+        });
+    }
+
+    async function loadContinentChart(params) {
+        console.log('Loading: Continent Chart', params);
+        const data = await api.fetchData(`stats/by-continent?${params}`);
+        
+        chartManager.create('chartContinent', (root) => {
+            const chart = root.container.children.push(am5percent.PieChart.new(root, {
+                layout: root.verticalLayout
+            }));
+
+            const series = chart.series.push(am5percent.PieSeries.new(root, {
+                valueField: "count",
+                categoryField: "continent"
+            }));
+
+            series.slices.template.setAll({
+                strokeWidth: 3,
+                stroke: am5.color(0xffffff)
+            });
+
+            series.data.setAll(data);
+            series.appear(CONFIG.ANIMATION_DURATION);
+            return chart;
+        });
+    }
+
+    function toggleFilters() {
+        const panel = document.querySelector('.filter-panel');
+        const toggle = document.getElementById('filterToggle');
+        if (!panel || !toggle) return;
+        const collapsed = panel.classList.toggle('collapsed');
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+        toggle.textContent = collapsed ? '▶ Filters' : '🔽 Filters';
+    }
+
+    function showDiagnosticOverlay() {
+        const el = document.getElementById('diagnosticOverlay');
+        if (el) el.style.display = 'block';
+    }
+    function hideDiagnosticOverlay() {
+        const el = document.getElementById('diagnosticOverlay');
+        if (el) el.style.display = 'none';
+    }
+
+    function clearDebugArtifacts() {
+        try {
+            document.querySelectorAll('.chart-debug-sample, .chart-rendering').forEach(n => n.remove());
+            const pageLog = document.getElementById('pageLog');
+            if (pageLog) { pageLog.style.display = 'none'; pageLog.innerHTML = ''; }
+            try { state.showPageLog = false; const t = document.getElementById('logToggle'); if (t) t.classList.remove('active'); } catch(err) { }
+            const diag = document.getElementById('diagnosticOverlay');
+            if (diag) diag.style.display = 'none';
+
+            document.querySelectorAll('.chart').forEach(c => { c.innerHTML = ''; c.style.opacity = '1'; });
+
+            if (state && state.charts) {
+                Object.keys(state.charts).forEach(id => chartManager.dispose(id));
+            }
+
+            uiLog('Debug artifacts cleared', 'info');
+        } catch (err) {
+            console.debug('clearDebugArtifacts failed', err);
+        }
+    }
+
+    async function reloadAmchartsScripts() {
+        const urls = [
+            'https://cdn.amcharts.com/lib/5/index.js',
+            'https://cdn.amcharts.com/lib/5/xy.js',
+            'https://cdn.amcharts.com/lib/5/percent.js',
+            'https://cdn.amcharts.com/lib/5/map.js',
+            'https://cdn.amcharts.com/lib/5/geodata/worldLow.js',
+            'https://cdn.amcharts.com/lib/5/themes/Animated.js'
+        ];
+        const out = document.getElementById('diagOutput');
+        if (!out) return;
+        out.innerText = 'Reloading AmCharts scripts...';
+        Array.from(document.querySelectorAll('script[src^="https://cdn.amcharts.com"]')).forEach(s => s.remove());
+        const loadPromises = urls.map(url => new Promise((res, rej) => {
+            const s = document.createElement('script');
+            s.src = url + '?_t=' + Date.now();
+            s.onload = () => res(url + ' loaded');
+            s.onerror = (e) => rej(new Error('Failed loading ' + url));
+            document.head.appendChild(s);
+        }));
+        try {
+            const results = await Promise.all(loadPromises);
+            out.innerText = results.join('\n');
+            uiLog('AmCharts scripts reloaded', 'success');
+        } catch (err) {
+            out.innerText = 'Script reload failed: ' + (err && err.message ? err.message : String(err));
+            uiLog('AmCharts reload failed: ' + (err && err.message ? err.message : String(err)), 'fail');
+        }
+    }
+
+    async function runDiagnostics() {
+        try { state.showPageLog = true; const l = document.getElementById('pageLog'); if (l) l.style.display = 'block'; const t = document.getElementById('logToggle'); if (t) { t.style.display = 'block'; t.classList.add('active'); } const diagBtn = document.getElementById('diagBtn'); if (diagBtn) diagBtn.style.display = 'inline-block'; } catch(e) {}
+        const out = document.getElementById('diagOutput');
+        out.innerText = 'Running diagnostics...\n';
+        try {
+            await initApp();
+            out.innerText += '\ninitApp completed successfully.';
+            uiLog('Diagnostics: initApp succeeded', 'success', true);
+        } catch (err) {
+            out.innerText += '\ninitApp failed: ' + (err && err.message ? err.message : String(err)) + '\n' + (err && err.stack ? err.stack : '');
+            uiLog('Diagnostics: initApp failed: ' + (err && err.message ? err.message : String(err)), 'fail', true);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('diagBtn');
+        if (btn) btn.addEventListener('click', showDiagnosticOverlay);
+        const run = document.getElementById('diagRunBtn');
+        if (run) run.addEventListener('click', runDiagnostics);
+        const rb = document.getElementById('diagReloadBtn');
+        if (rb) rb.addEventListener('click', reloadAmchartsScripts);
+        const close = document.getElementById('diagCloseBtn');
+        if (close) close.addEventListener('click', hideDiagnosticOverlay);
+
+        if (!document.getElementById('logToggle')) {
+            const t = document.createElement('button');
+            t.id = 'logToggle';
+            t.title = 'Toggle logs';
+            t.textContent = 'Logs';
+            t.style.display = 'none';
+            t.addEventListener('click', () => {
+                try {
+                    state.showPageLog = !state.showPageLog;
+                    const log = document.getElementById('pageLog');
+                    if (log) log.style.display = state.showPageLog ? 'block' : 'none';
+                    t.classList.toggle('active', state.showPageLog);
+                } catch (err) { console.debug('logToggle failed', err); }
+            });
+            document.body.appendChild(t);
+        }
+
+        try {
+            const pl = document.getElementById('pageLog');
+            if (pl) { pl.innerHTML = ''; pl.style.display = 'none'; }
+            const diagBtn = document.getElementById('diagBtn');
+            const url = new URL(window.location.href);
+            if (url.searchParams.get('debug') === '1') {
+                if (diagBtn) diagBtn.style.display = 'inline-block';
+                const t = document.getElementById('logToggle'); if (t) t.style.display = 'block';
+            }
+        } catch (err) { }
+
+        const reset = document.getElementById('resetBtn');
+        if (reset) reset.addEventListener('click', () => {
+            clearDebugArtifacts();
+            setTimeout(() => {
+                uiLog('Attempting restart...', 'info');
+                initApp().then(() => uiLog('Restart ok','success')).catch(e => uiLog('Restart failed: '+(e && e.message?e.message:String(e)),'fail'));
+            }, 50);
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') {
+                clearDebugArtifacts();
+                uiLog('Reset via keyboard', 'info');
+                setTimeout(() => initApp().catch(err => uiLog('Restart failed: '+(err && err.message?err.message:String(err)),'fail')), 50);
+            }
+            if (e.key === 'l' || e.key === 'L') {
+                const t = document.getElementById('logToggle');
+                if (t) t.click();
+            }
+        });
+    });
+
+    try {
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(() => initApp().catch(e => uiLog('initApp failed: ' + (e && e.message ? e.message : e), 'fail')), 50);
+        } else {
+            window.addEventListener('load', () => initApp().catch(e => uiLog('initApp failed: ' + (e && e.message ? e.message : e), 'fail')));
+        }
+    } catch (e) {
+        try { uiLog('Failed to register initApp: ' + e, 'fail'); } catch (err) { console.error('init registration failed', err); }
+    }
+</script>
